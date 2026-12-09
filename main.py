@@ -30,8 +30,18 @@ def main() -> None:
         raise SystemExit(f"entry line is {len(LINE)} chars, must be 1..200")
     out_dir = os.environ.get("MAKEFUN_OUTPUT_DIR", "/output")
     os.makedirs(out_dir, exist_ok=True)
-    with open(os.path.join(out_dir, "entry.txt"), "w", encoding="utf-8") as f:
+    path = os.path.join(out_dir, "entry.txt")
+    with open(path, "w", encoding="utf-8") as f:
         f.write(LINE + "\n")
+    # Read the output back and prove it would pass the gate: one line,
+    # 1-200 characters, not only white space. Fail loudly here rather
+    # than shipping an entry the scorer would refuse.
+    with open(path, encoding="utf-8") as f:
+        written = f.read()
+    if written != LINE + "\n":
+        raise SystemExit("entry.txt does not match the line")
+    if not 1 <= len(written.rstrip("\n")) <= 200 or not written.strip():
+        raise SystemExit("entry.txt fails the gate: must be one line of 1..200 chars")
 
 
 if __name__ == "__main__":
